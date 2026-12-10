@@ -214,9 +214,9 @@ function activeDelta() {
 
 function render(options = {}) {
   const { preserveEditor = false } = options;
-  el("dateLabel").textContent=new Date().toLocaleDateString("ru",{weekday:"long",day:"numeric",month:"long"})+" · до вычета";
+  el("dateLabel").textContent=new Date().toLocaleDateString("ru",{weekday:"long",day:"numeric",month:"long"});
   const running = Boolean(state?.running);
-  statusEl.textContent = running ? "идет" : "остановлено";
+  statusEl.textContent = running ? "В работе" : "остановлено";
   statusEl.classList.toggle("running", running);
   startBtn.disabled = running;
   stopBtn.disabled = !running;
@@ -226,8 +226,8 @@ function render(options = {}) {
     const gross = (day?.gross ?? state.totals.today) + activeDelta();
     const worked = state.totals.today + netDelta();
     const lunch = Math.max(0, gross - worked);
-    currentTimer.textContent = formatDuration(gross, true);
-    el("dailyNet").textContent = "Зачтено " + formatDuration(worked, true)
+    currentTimer.textContent = formatDuration(worked, true);
+    el("dailyNet").textContent = "До вычета " + formatDuration(gross, true)
       + " · Обед " + formatDuration(lunch, true);
     currentNote.textContent = running
       ? "Сессия " + formatDuration(activeDuration(), true) + (state.active.note ? " · " + state.active.note : "")
@@ -446,9 +446,10 @@ function renderCalendar() {
   const goal=norms.reduce((a,b)=>a+b,0)*3600;
   const actual=month.reduce((sum,d)=>sum+d.seconds,0);
   el("monthPlan").textContent=known ? "Норма "+formatDuration(goal)+"   ·   Зачтено "+formatDuration(actual)+"   ·   "+(goal>=actual?"Осталось ":"Сверх нормы ")+formatDuration(Math.abs(goal-actual)) : "Зачтено "+formatDuration(actual);
+  el("metrics").innerHTML=[["Зачтено",actual],...(known?[["Норма",goal],[goal>=actual?"Осталось":"Сверх нормы",Math.abs(goal-actual)]]:[])].map(([label,value])=>`<div class="stat">${label}<b>${formatDuration(value)}</b></div>`).join("");
   el("fill").style.width=(goal?Math.min(100,actual/goal*100):0)+"%";
   el("source").textContent=known ? norms.filter(Boolean).length+" раб. дн. · "+norms.filter(n=>n===7).length+" сокращ. · РФ, 5/2 · XMLCalendar"+(info.source==="fallback"?" (резервная копия)":"")+" · Нажмите на день для правки обеда" : info.source==="loading"?"Загрузка календаря…":"Норма за этот год недоступна";
-  calendarGrid.replaceChildren(...days.map((day) => {
+  calendarGrid.replaceChildren(...days.slice(0,days.slice(35).some(x=>x.currentMonth)?42:35).map((day) => {
     const cell = document.createElement("article");
     cell.className = "calendar-day";
     cell.classList.toggle("muted", !day.currentMonth);

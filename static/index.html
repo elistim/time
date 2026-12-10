@@ -6,59 +6,22 @@
     <meta name="theme-color" content="#101820">
     <link rel='icon' type='image/svg+xml' href='/favicon.svg?v=1'>
   <title>Work Time | Elite Puma</title>
-    <link rel="stylesheet" href="/assets/styles.css?v=15">
+    <link rel="stylesheet" href="/assets/styles.css?v=16">
   </head>
   <body>
-    <main class="shell"><div class="hero-top">
-          <div>
-            <p class="eyebrow">TIME　 /　 ELITEPUMA</p>
-            <h1>Рабочий день</h1>
-          </div>
-          <div class="topActions"><div id="status" class="status">загрузка</div>
-          <button id="settingsOpen" aria-label="Настройки" title="Настройки" aria-haspopup="dialog">
+    <main class="board">
+<header><b><i>◷</i> Time</b><div id="status"></div><button id="settingsOpen" aria-label="Настройки" title="Настройки" aria-haspopup="dialog">
             <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2h5l.6 2.7 2 .99 2.6-.82 2.4 4.2-2 1.9v2.1l2 1.9-2.4 4.2-2.6-.82-2 .99-.6 2.66h-5l-.6-2.66-2-.99-2.6.82-2.4-4.2 2-1.9v-2.1l-2-1.9 2.4-4.2 2.6.82 2-.99Z"/><circle cx="12" cy="12" r="3.4"/></svg>
-          </button></div>
-        </div>
-
-        <aside class="side">
-      <section class="hero">
-        <div class="clockface"><div class="active">
-          <span id="dateLabel"></span>
-          <strong id="currentTimer">00:00:00</strong>
-          <p id="dailyNet"></p>
-          <p id="currentNote">Нет активной работы</p>
-        </div>
-
-        <div class="dial" id="dial"><div><b id="percent">0%</b><small>за день</small></div></div></div>
-        <div class="controls">
-          <input id="noteInput" type="text" maxlength="300" placeholder="Над чем работаете?">
-          <button id="startBtn" type="button">Старт</button>
-          <button id="stopBtn" type="button">Стоп</button>
-        </div>
-      </section>
-
-      <div class="goal"><span id="plan"></span><span id="left"></span></div>
-      <section class="summary" aria-label="Итоги">
-        <article>
-          <span>Зачтено сегодня</span>
-          <strong id="todayTotal">00:00</strong>
-        </article>
-        <article>
-          <span>Неделя</span>
-          <strong id="weekTotal">00:00</strong>
-        </article>
-        <article>
-          <span>Месяц</span>
-          <strong id="monthTotal">00:00</strong>
-        </article>
-        <article>
-          <span>Всего</span>
-          <strong id="allTotal">00:00</strong>
-        </article>
-      </section>
-
-      </aside><section class="calendar" aria-label="Календарь">
-        <div class="section-head">
+          </button></header>
+<div class="panel">
+<div class="daily"><div id="dateLabel"></div>
+<strong id="currentTimer" aria-label="Зачтено сегодня"></strong>
+<p id="dailyNet"></p><span id="currentNote"></span>
+</div>
+<div class="target"><div id="dial"><b id="percent"></b></div><div><strong id="left"></strong><p id="plan"></p></div></div>
+<div class="entry"><input aria-label="Заметка к сессии" id="noteInput" placeholder="Заметка к сессии" maxlength="300"><button id="startBtn">Начать</button><button id="stopBtn">■　Стоп</button></div>
+</div>
+<div class="ledger"><section class="month"><div class="section-head">
           <h2 id="calendarTitle">Календарь</h2>
           <div class="calendar-controls">
             <button id="prevMonthBtn" type="button" aria-label="Предыдущий месяц">‹</button>
@@ -67,7 +30,7 @@
           </div>
         </div>
 
-        <div id="monthPlan"></div><div class="rail"><i id="fill"></i></div>
+
 
         <div class="calendar-weekdays" aria-hidden="true">
           <span>Пн</span>
@@ -78,10 +41,11 @@
           <span>Сб</span>
           <span>Вс</span>
         </div>
-        <div id="calendarGrid" class="calendar-grid"></div><p id="source"></p>
-      </section>
-
-      <dialog id="lunch"><form method="dialog"><h2 id="dayName"></h2><p id="worked"></p>
+        <div id="calendarGrid" class="calendar-grid"></div></section>
+<aside><h3>Итоги месяца</h3><div id="metrics"></div><div class="rail"><i id="fill"></i></div>
+<h3>Статистика</h3><div class="stat">Неделя <b id="weekTotal"></b></div><div class="stat">Всего <b id="allTotal"></b></div>
+<p id="source"></p><div hidden><span id="todayTotal"></span><span id="monthTotal"></span><span id="monthPlan"></span></div></aside></div>
+<dialog id="lunch"><form method="dialog"><h2 id="dayName"></h2><p id="worked"></p>
         <label>Вычесть обед, мин <input id="minutes" type="number" min="0" max="1440" placeholder="Авто"></label>
         <p>Оставьте пустым для автоматического расчёта. Ноль отключает вычет.</p>
         <button value="save">Сохранить</button> <button value="cancel" formnovalidate>Отмена</button></form></dialog>
@@ -116,6 +80,6 @@
       <pre id="credentials"></pre></details>
     </dialog>
 
-    <script src="/assets/app.js?v=15"></script>
+    <script src="/assets/app.js?v=16"></script>
   </body>
 </html>

@@ -536,3 +536,41 @@ body{background:#0b1322}
 #settings .history #search{max-width:none}
 #settings .sessions{max-height:45dvh;overflow:auto}
 #settings .sessions>*{flex-wrap:wrap;overflow-wrap:anywhere}
+
+body{background:#0c1118;color:#edf2f8;font:15px 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums;margin:0;padding:0}
+.board{width:min(1120px,92%);margin:auto;padding-bottom:30px}
+header,header b,.target,.entry,.stat,.month .section-head{display:flex;align-items:center;gap:14px}
+header{height:80px}header b{font-size:24px;letter-spacing:-1px;gap:9px}header i{background:#80e7cf;color:#0b1a20;border-radius:10px;width:34px;text-align:center;font: bold 27px/34px Arial}
+#status{margin-left:auto;color:#95a5b8;font-size:14px}#status.running{color:#82e5ca}#status:before{content:'●';margin-right:7px;font-size:11px}
+#settingsOpen{background:none;border:none;color:#bccad9}
+.panel{display:grid;grid-template-columns:1.1fr 1fr .9fr;align-items:center;gap:26px;padding:30px 34px;background:linear-gradient(110deg,#193639,#13232c 55%,#17222e);border:1px solid #2a4148;border-radius:24px}
+#dateLabel{text-transform:none;font-weight:500;color:#c6d9df;font-size:16px}#dateLabel:first-letter,#calendarTitle:first-letter{text-transform:uppercase}
+#currentTimer{display:block;font:600 clamp(44px,5vw,66px)/1.2 'Segoe UI';letter-spacing:-.045em;margin:4px 0;color:white}
+#dailyNet,#currentNote,#plan,#source{font:14px/1.6 'Segoe UI';color:#a9bec9;margin:0}
+#currentNote{display:block;overflow-wrap:anywhere}
+#dial{background:conic-gradient(#80e7cf var(--progress),#30454c 0);border-radius:50%;padding:6px;flex:none}
+#percent{display:grid;place-items:center;width:78px;height:78px;border-radius:50%;background:#162931;font-size:21px}
+#left{font-size:18px;color:#edf4f5}.entry{flex-direction:column;gap:10px}
+.entry input,.entry button{width:100%;height:46px;border-radius:12px;font-size:15px}
+.entry input{background:#101c25;border:1px solid #344650}.entry button:disabled{display:none!important}
+#stopBtn{background:#ffdad4;color:#642e2d}#startBtn{background:#80e7cf;color:#102121}
+.ledger{display:grid;grid-template-columns:minmax(0,1fr) 278px;gap:34px;margin-top:30px}
+.month .section-head{justify-content:space-between;margin:0 0 16px}#calendarTitle{font:600 25px 'Segoe UI';letter-spacing:-.03em;text-transform:none;margin:0}
+.calendar-controls button{background:#1b2532;font-weight:500;border-radius:10px}
+.month .calendar-weekdays,.month .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;margin:0}
+.calendar-weekdays span{padding:10px;color:#8396ab;font-weight:500;text-align:left}
+.month .calendar-day{background:none;border:0;border-top:1px solid #283240;border-radius:0;box-shadow:none;min-height:70px;height:auto;padding:9px 10px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;color:#c1ceda}
+.month .calendar-day:after,.month .calendar-day:before{display:none}
+.month .calendar-day span{font:500 14px 'Segoe UI';color:inherit}
+.month .calendar-day strong{font:600 15px 'Segoe UI';color:#81e3c7}
+.month .offday{color:#de9d9d;background:#ffffff02}
+.month .away{color:#b2a4ed}.month .today{background:#1c3939;border-radius:12px;color:#96f5df;border-color:transparent}
+.month .calendar-day[role]:hover{background:#233444;border-radius:10px}
+.ledger aside{background:#141c27;border:1px solid #242e3b;border-radius:20px;padding:24px;align-self:start}
+.ledger h3{font:600 18px 'Segoe UI';margin:0 0 14px}
+.stat{justify-content:space-between;color:#aab9ca;padding:8px 0}.stat b{color:#edf2f8;font-size:18px}#metrics .stat:first-child b{color:#80e7cf}
+.ledger .rail{margin:14px 0 28px;height:6px}#fill{background:#80e7cf}
+.ledger #source{border-top:1px solid #2b3644;padding-top:16px;margin-top:18px;font-size:13px}
+@media(max-width:960px){.panel{grid-template-columns:1fr 1fr}.entry{grid-column:1/-1;flex-direction:row}.entry button{width:130px}.ledger{grid-template-columns:1fr}.ledger aside{width:100%}}
+@media(max-width:620px){header{height:64px}.panel{padding:20px;gap:15px;grid-template-columns:1fr}.target{border-top:1px solid #395054;padding-top:12px}#percent{width:47px;height:47px;font-size:15px}#dial{padding:4px}#left{font-size:16px}.ledger{margin-top:22px;gap:16px}#calendarTitle{font-size:18px}.calendar-controls button{padding:6px 9px;min-width:29px;font-size:13px}.month .calendar-day{min-height:54px;padding:5px 2px;align-items:center}.month .calendar-day strong{font-size:12px}.calendar-weekdays span{text-align:center;padding:6px 0}.month .section-head{gap:4px;flex-direction:row}.entry input{min-width:0}.entry button{flex:none;width:95px}.month .calendar-day span{font-size:13px}#currentTimer{font-size:50px}}
+.entry button{white-space:nowrap;padding:0 6px}
