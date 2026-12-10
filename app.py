@@ -341,8 +341,9 @@ def pair(x_remote_user: Optional[str] = Header(None), x_pair: Optional[str] = He
 
 
 class WifiEvent(BaseModel):
-    event: Literal["arrive", "leave"]
+    event: Literal["arrive", "leave", "status"]
     at: int  # Unix seconds from Android
+    delayed: bool = False
 
 
 @app.post("/api/wifi")
@@ -357,8 +358,16 @@ def wifi(req: WifiEvent, x_device: str = Header(""), x_device_user: str = Header
     data = load_data(x_remote_user)
     if not x_device or not secrets.compare_digest(data.get("device_hash", ""), hashlib.sha256(x_device.encode()).hexdigest()):
         raise HTTPException(403, "Invalid device")
+    def device_response(result):
+        current = active_session(data)
+        auto = bool(current and current.get("source") == "wifi")
+        return {"result": result, "today_seconds": summarize(data)["totals"]["today"],
+                "wifi_running": auto, "manual": bool(current and not auto)}
+
+    if req.event == "status":
+        return device_response("status")
     if req.at <= data.get("wifi_at", 0):
-        return {"result": "duplicate"}
+        return device_response("duplicate")
     data["wifi_at"] = req.at
     stamp = datetime.fromtimestamp(req.at, timezone.utc)
     active = active_session(data)
@@ -366,7 +375,7 @@ def wifi(req: WifiEvent, x_device: str = Header(""), x_device_user: str = Header
     result = "unchanged"
     if req.event == "arrive" and not active:
         gap = (stamp - parse_dt(last["end"])).total_seconds() if last else None
-        if last and last.get("wifi_left") and 0 <= gap <= 300:
+        if not req.delayed and last and last.get("wifi_left") and 0 <= gap <= 300:
             last["end"] = None
             last.pop("wifi_left")
             result = "resumed"
@@ -379,7 +388,7 @@ def wifi(req: WifiEvent, x_device: str = Header(""), x_device_user: str = Header
             active.update(end=iso(stamp), wifi_left=True)
             result = "stopped"
     save_data(data, x_remote_user)
-    return {"result": result}
+    return device_response(result)
 
 
 app.mount("/", StaticFiles(directory=BASE_DIR / "static", html=True), name="static")

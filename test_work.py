@@ -45,3 +45,17 @@ class WorkTest(unittest.TestCase):
                 app.set_vacation(app.VacationRequest(start="2027-01-12",end="2027-01-14"),"a")
             req.remove=True
             self.assertFalse(app.set_vacation(req,"a")["vacations"])
+
+    def test_phone_status(self):
+        now=datetime(2026,12,10,10,tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as folder,patch.object(app,"USERS_DIR",Path(folder)),patch.object(app,"now_utc",return_value=now):
+            token=app.pair("test","create")["token"]
+            def event(name,seconds):
+                return app.wifi(app.WifiEvent(event=name,at=int(now.timestamp())+seconds,delayed=True),token,"test")
+            self.assertFalse(event("status",0)["wifi_running"])
+            self.assertTrue(event("arrive",-18000)["wifi_running"])
+            self.assertEqual(event("status",0)["today_seconds"],14400)
+            self.assertEqual(event("leave",-120)["result"],"stopped")
+            self.assertEqual(event("arrive",-60)["result"],"started")
+            self.assertEqual(len(app.load_data("test")["sessions"]),2)
+            self.assertFalse(event("status",0)["manual"])

@@ -14,7 +14,7 @@ import java.util.regex.*;
 public class Main extends Activity implements SharedPreferences.OnSharedPreferenceChangeListener {
  SharedPreferences p;
  LinearLayout box;
- TextView status,history;
+ TextView status,history,bootState;
  EditText ssid,key;
  Button start,pick;
  int dp(int i){return Math.round(i*getResources().getDisplayMetrics().density);}
@@ -50,13 +50,31 @@ public class Main extends Activity implements SharedPreferences.OnSharedPreferen
   text("На сайте откройте «Автоучёт по Wi-Fi», создайте ключ и вставьте обе строки вместе.",14,6);
   button("Открыть time.elitepuma.ru",false,v->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://time.elitepuma.ru/"))));
   key=field("X-Device-User и X-Device");key.setSingleLine(false);key.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD|InputType.TYPE_TEXT_FLAG_MULTI_LINE);key.setMaxLines(4);key.setSaveEnabled(false);key.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+  text("Задержка ухода",17,20);
+  Spinner delay=new Spinner(this);
+  int[] waits={0,60,180,300,600,900};
+  delay.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"Сразу","1 минута","3 минуты","5 минут","10 минут","15 минут"}));
+  box.addView(delay,new LinearLayout.LayoutParams(-1,dp(54)));
+  for(int j=0;j<waits.length;j++)if(waits[j]==p.getInt("wait",300))delay.setSelection(j);
+  delay.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+   public void onNothingSelected(AdapterView<?> a){}
+   public void onItemSelected(AdapterView<?> a,View v,int pos,long id){p.edit().putInt("wait",waits[pos]).apply();}
+  });
+  text("При коротком разрыве смена продолжится. Если вы ушли, в табель попадёт время отключения.",14,4);
   start=button("",true,v->{if(Watch.running)pause();else permissions(2);});
-  text("При включении в офисе отсчёт начнётся сразу. При уходе нужен мобильный интернет. После перезагрузки включите наблюдение снова.",14,14);
+  text("Автозапуск на iQOO",18,22);
+  bootState=text("",14,8);
+  text("Для автоматического старта после разблокировки разрешите местоположение «Всегда» и автозапуск в настройках системы. Разрешите фоновую работу без ограничений. Приложение читает имя сети, координаты не запрашивает.",14,8);
+  button("Настройки приложения",false,v->startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName()))));
+  button("Настройки уведомлений",false,v->startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName())));
+  button("Проверил предупреждение",false,v->p.edit().remove("warning").apply());
+  Button disable=button("Отменить автозапуск",false,v->p.edit().putBoolean("enabled",false).commit());
+  disable.setTag("cancelBoot");
   button("Забыть ключ и настройки",false,v->{if(Watch.running){msg("Сначала выключите наблюдение");return;}
     new AlertDialog.Builder(this).setMessage("Удалить настройки и неотправленные события? Ключ на сайте отзывается отдельно.").setPositiveButton("Удалить",(d,w)->{p.edit().clear().commit();ssid.setText("");key.setText("");update();}).setNegativeButton("Отмена",null).show();});
   update();
  }
- void pause(){new AlertDialog.Builder(this).setMessage("Остановить наблюдение? Текущая сессия останется открытой. При необходимости завершите её на сайте.").setPositiveButton("Остановить",(d,w)->{stopService(new Intent(this,Watch.class));status.postDelayed(this::update,500);}).setNegativeButton("Отмена",null).show();}
+ void pause(){new AlertDialog.Builder(this).setMessage("Остановить наблюдение? Текущая сессия останется открытой. При необходимости завершите её на сайте.").setPositiveButton("Остановить",(d,w)->{p.edit().putBoolean("enabled",false).commit();stopService(new Intent(this,Watch.class));status.postDelayed(this::update,500);}).setNegativeButton("Отмена",null).show();}
  void permissions(int code){
   if(checkSelfPermission("android.permission.ACCESS_FINE_LOCATION")!=0){
    requestPermissions(new String[]{"android.permission.ACCESS_COARSE_LOCATION","android.permission.ACCESS_FINE_LOCATION"},code);return;}
@@ -90,8 +108,10 @@ public class Main extends Activity implements SharedPreferences.OnSharedPreferen
  void msg(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
  void update(){
   boolean on=Watch.running;
+  box.findViewWithTag("cancelBoot").setVisibility(!on&&p.getBoolean("enabled",false)?View.VISIBLE:View.GONE);
+  bootState.setText((checkSelfPermission("android.permission.ACCESS_BACKGROUND_LOCATION")==0?"Фоновое разрешение получено":"Нужно разрешение «Всегда»")+" · "+(p.getBoolean("enabled",false)?"запуск после перезагрузки включён":"наблюдение выключено"));
   status.setText(on?p.getString("status","Проверяю сеть…"):"Наблюдение выключено");
-  history.setText((p.contains("warning")?p.getString("warning","")+"\n":"")+p.getString("last","")+(!p.getString("queue","").isEmpty()?"\nЕсть неотправленные события":""));
+  history.setText(p.getString("today","")+"\n"+(p.contains("warning")?p.getString("warning","")+"\n":"")+p.getString("last","")+(!p.getString("queue","").isEmpty()?"\nЕсть неотправленные события":""));
   ssid.setEnabled(!on);key.setEnabled(!on);pick.setEnabled(!on);start.setEnabled(true);
   key.setHint(p.contains("secret")?"Ключ сохранён":"X-Device-User и X-Device");
   start.setText(on?"Выключить наблюдение":"Включить автоучёт");
