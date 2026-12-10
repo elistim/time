@@ -468,3 +468,16 @@ h1{font-size:clamp(22px,4vw,38px);letter-spacing:-.04em}
 .device{padding:18px 22px}.device summary{cursor:pointer;font-weight:600}.device p,dialog p{margin:16px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}
 dialog{max-width:min(94vw,420px);padding:25px}dialog::backdrop{background:#020814b0}#minutes{width:110px}#search{width:100%;margin-top:14px}
 @media(max-width:620px){.dial small{display:none}.dial{padding:5px}.summary article{padding:12px}.calendar,.history{padding:12px}.calendar-grid,.calendar-weekdays{gap:3px}.calendar-day{padding:4px 2px}.calendar-day strong,.calendar-day span{font-size:10px}.goal{font-size:12px;padding:0}.status{padding:6px;font-size:11px}.controls button{width:100%}.shell{width:calc(100% - 20px)}#monthPlan{font-size:14px}.device button{margin:4px}}
+
+.vacations{margin-top:18px;padding:14px 16px;background:#1a2942;border-radius:14px}
+.vacations summary{cursor:pointer;font-weight:650}
+#vacationSummary{float:right;color:#b8c7ff;font-size:14px}
+.vacations form{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:18px 0 10px}
+.vacations label{display:grid;gap:6px;flex:1;min-width:0;font-size:14px}
+.vacations input{width:100%;border-color:#516589}
+.vacations p{color:var(--muted);font-size:14px;margin-top:10px}
+#periods div{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:12px;font-size:14px}
+#periods button{background:#344568;color:white;min-height:36px;padding:0 10px}
+.calendar-day.away{background:#35345e;border-color:#7169a9}
+.calendar-day.away span{color:#e1d6ff}
+@media(max-width:680px){.vacations form{display:grid;grid-template-columns:minmax(0,1fr)}.vacations{padding:12px}#periods div{font-size:12px}}

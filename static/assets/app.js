@@ -73,6 +73,61 @@ search.oninput = renderSessions;
 noteInput.onkeydown = e => { if(e.key === "Enter") startBtn.click(); };
 localStorage.removeItem("workTimeState");
 let state = null;
+const onLeave = key => state?.vacations?.some(v=>v.start<=key && key<=v.end);
+const humanDate = key => key.split("-").reverse().join(".");
+let lastPeriods = "";
+function listVacations(){
+  const periods = state?.vacations || [];
+  const signature = JSON.stringify(periods);
+  if (signature === lastPeriods) return;
+  lastPeriods = signature;
+  el("periods").replaceChildren(...periods.map(period => {
+    const row = document.createElement("div");
+    const label = humanDate(period.start) + " — " + humanDate(period.end);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "Убрать";
+    btn.onclick = () => {
+      if(confirm("Убрать отпуск " + label + " и вернуть часы в норму?"))
+        saveVacation({...period, remove:true}, btn);
+    };
+    row.append(label,btn);
+    return row;
+  }));
+}
+async function saveVacation(period,button){
+  button.disabled = true;
+  const msg = el("awayMessage");
+  msg.textContent = "Сохраняю…";
+  try {
+    await request("/api/vacation",{method:"PUT",body:JSON.stringify(period)});
+    msg.textContent = period.remove ? "Отпуск удалён" : "Отпуск сохранён";
+    if(!period.remove){
+      visibleMonth = new Date(period.start+"T00:00:00");
+      visibleMonth.setDate(1);
+      render({preserveEditor:true});
+    }
+  } catch(error){
+    let detail;
+    try {detail=JSON.parse(error.message).detail;} catch {}
+    msg.textContent = typeof detail==="string" ? detail : "Не удалось сохранить отпуск. Проверьте даты и подключение.";
+  } finally {button.disabled=false;}
+}
+el("vacations").ontoggle = () => {
+  if(el("vacations").open && !el("awayFrom").value){
+    const first = localDateKey(visibleMonth);
+    el("awayFrom").value = el("awayTo").value = state?.today?.slice(0,7)===first.slice(0,7) ? state.today : first;
+    el("awayTo").min=el("awayFrom").value;
+  }
+};
+el("awayFrom").onchange = () => {
+  el("awayTo").min=el("awayFrom").value;
+  if(el("awayTo").value<el("awayFrom").value) el("awayTo").value=el("awayFrom").value;
+};
+el("vacationForm").onsubmit = e => {
+  e.preventDefault();
+  saveVacation({start:el("awayFrom").value,end:el("awayTo").value},el("vacationForm").querySelector("button"));
+};
 let visibleMonth = new Date();
 visibleMonth.setDate(1);
 visibleMonth.setHours(0, 0, 0, 0);
@@ -143,9 +198,9 @@ function render(options = {}) {
 
   if (state?.totals) {
     const worked = state.totals.today + netDelta();
-    const norm=yearData(Number(state.today.slice(0,4))).days[state.today];
+    const norm=onLeave(state.today)?0:yearData(Number(state.today.slice(0,4))).days[state.today];
     const target=(norm||8)*3600;
-    el("plan").textContent=norm==null?"Норма недоступна":norm?"Сегодня "+norm+" ч работы + 1 ч обеда":"Сегодня выходной";
+    el("plan").textContent=onLeave(state.today)?"Сегодня отпуск":norm==null?"Норма недоступна":norm?"Сегодня "+norm+" ч работы + 1 ч обеда":"Сегодня выходной";
     const ratio = Math.floor(worked / target * 100);
     document.querySelector("#percent").textContent = norm ? ratio+"%" : "—";
     document.querySelector("#dial").style.setProperty("--progress", (norm?Math.min(100,ratio):0)*3.6+"deg");
@@ -347,12 +402,17 @@ function renderCalendar() {
   const days=buildCalendar();
   const info=yearData(visibleMonth.getFullYear());
   const month=days.filter(d=>d.currentMonth);
-  const norms=month.map(d=>info.days[d.key]);
+  listVacations();
+  const known=month.every(d=>Number.isFinite(info.days[d.key]));
+  const norms=month.map(d=>onLeave(d.key)?0:info.days[d.key]);
+  const away=month.filter(d=>onLeave(d.key) && info.days[d.key]>0);
+  const excluded=away.reduce((sum,d)=>sum+info.days[d.key],0);
+  el("vacationSummary").textContent=known && excluded ? "−"+excluded+" ч за месяц" : "Указать даты";
   const goal=norms.reduce((a,b)=>a+b,0)*3600;
   const actual=month.reduce((sum,d)=>sum+d.seconds,0);
-  el("monthPlan").textContent=goal ? "Норма "+formatDuration(goal)+"   ·   Зачтено "+formatDuration(actual)+"   ·   "+(goal>=actual?"Осталось ":"Сверх нормы ")+formatDuration(Math.abs(goal-actual)) : "Зачтено "+formatDuration(actual);
+  el("monthPlan").textContent=known ? "Норма "+formatDuration(goal)+"   ·   Зачтено "+formatDuration(actual)+"   ·   "+(goal>=actual?"Осталось ":"Сверх нормы ")+formatDuration(Math.abs(goal-actual)) : "Зачтено "+formatDuration(actual);
   el("fill").style.width=(goal?Math.min(100,actual/goal*100):0)+"%";
-  el("source").textContent=goal ? norms.filter(Boolean).length+" раб. дн. · "+norms.filter(n=>n===7).length+" сокращ. · РФ, 5/2 · XMLCalendar"+(info.source==="fallback"?" (резервная копия)":"")+" · Выберите день с записями, чтобы изменить обед." : info.source==="loading"?"Загрузка календаря…":"Норма за этот год недоступна";
+  el("source").textContent=known ? norms.filter(Boolean).length+" раб. дн. · "+norms.filter(n=>n===7).length+" сокращ. · РФ, 5/2 · XMLCalendar"+(info.source==="fallback"?" (резервная копия)":"")+" · Выберите день с записями, чтобы изменить обед." : info.source==="loading"?"Загрузка календаря…":"Норма за этот год недоступна";
   calendarGrid.replaceChildren(...days.map((day) => {
     const cell = document.createElement("article");
     cell.className = "calendar-day";
@@ -369,8 +429,15 @@ function renderCalendar() {
     const h=info.days[day.key];
     cell.classList.toggle("offday",h===0);
     cell.classList.toggle("shortday",h===7);
-    if(h===7) number.append(" · 7ч");
+    const awayToday=onLeave(day.key);
+    cell.classList.toggle("away",!!awayToday);
+    if(!awayToday && h===7) number.append(" · 7ч");
     cell.title=day.key+" · "+(h==null?"Нет нормы":h?h+" ч":"Выходной");
+    if(awayToday){
+      cell.title=day.key+" · Отпуск";
+      number.append(" ☀");
+      cell.setAttribute("aria-label",cell.title);
+    }
     if(state?.breaks?.[day.key]){
       cell.tabIndex=0; cell.setAttribute("role","button");
       cell.onclick=()=>editBreak(day.key);

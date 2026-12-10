@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#101820">
     <title>Work Time | Elite Puma</title>
-    <link rel="stylesheet" href="/assets/styles.css?v=10">
+    <link rel="stylesheet" href="/assets/styles.css?v=11">
   </head>
   <body>
     <main class="shell">
@@ -61,6 +61,17 @@
             <button id="nextMonthBtn" type="button" aria-label="Следующий месяц">›</button>
           </div>
         </div>
+        <details class="vacations" id="vacations">
+          <summary>Отпуск <span id="vacationSummary"></span></summary>
+          <form id="vacationForm">
+            <label>Первый день<input id="awayFrom" type="date" required></label>
+            <label>Последний день включительно<input id="awayTo" type="date" required></label>
+            <button>Добавить отпуск</button>
+          </form>
+          <p>Выходные и праздники не уменьшают норму повторно. Записи о работе сохраняются.</p>
+          <div id="periods"></div>
+          <p role="status" id="awayMessage"></p>
+        </details>
         <div id="monthPlan"></div><div class="rail"><i id="fill"></i></div>
         <p id="source"></p>
         <div class="calendar-weekdays" aria-hidden="true">
@@ -93,6 +104,6 @@
       </section>
     </main>
 
-    <script src="/assets/app.js?v=10"></script>
+    <script src="/assets/app.js?v=11"></script>
   </body>
 </html>

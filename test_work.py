@@ -34,3 +34,14 @@ class WorkTest(unittest.TestCase):
             app.pair("test","revoke")
             with self.assertRaises(app.HTTPException):
                 event("arrive",0)
+
+    def test_vacation(self):
+        with tempfile.TemporaryDirectory() as folder,patch.object(app,"USERS_DIR",Path(folder)):
+            req=app.VacationRequest(start="2026-12-28", end="2027-01-12")
+            self.assertEqual(len(app.set_vacation(req,"a")["vacations"]),1)
+            self.assertEqual(len(app.set_vacation(req,"a")["vacations"]),1)
+            self.assertFalse(app.get_data("b")["vacations"])
+            with self.assertRaises(app.HTTPException):
+                app.set_vacation(app.VacationRequest(start="2027-01-12",end="2027-01-14"),"a")
+            req.remove=True
+            self.assertFalse(app.set_vacation(req,"a")["vacations"])

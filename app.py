@@ -167,6 +167,7 @@ def summarize(data: dict) -> dict:
     active = active_session(data)
     return {
         "breaks": breaks,
+        "vacations": data.get("vacations", []),
         "today": today.isoformat(),
         "paired": bool(data.get("device_hash")),
         "running": active is not None,
@@ -188,8 +189,8 @@ def index(x_remote_user: Optional[str] = Header(None)):
     html = (BASE_DIR / "static" / "index.html").read_text(encoding="utf-8")
     initial_state = json.dumps(summarize(load_data(x_remote_user)), ensure_ascii=False).replace("<", chr(92) + "u003c")
     return html.replace(
-        '<script src="/assets/app.js?v=10"></script>',
-        f'<script>window.__INITIAL_STATE__ = {initial_state};</script>\n    <script src="/assets/app.js?v=10"></script>',
+        '<script src="/assets/app.js?v=11"></script>',
+        f'<script>window.__INITIAL_STATE__ = {initial_state};</script>\n    <script src="/assets/app.js?v=11"></script>',
     )
 
 
@@ -277,6 +278,33 @@ def calendar_data(year: int):
     if not 2000 <= year <= now_utc().year + 1:
         raise HTTPException(404, "No calendar")
     return production.get_year(year)
+
+
+class VacationRequest(BaseModel):
+    start: date
+    end: date
+    remove: bool = False
+
+
+@app.put("/api/vacation")
+@serialized
+def set_vacation(req: VacationRequest, x_remote_user: Optional[str] = Header(None)):
+    if req.end < req.start:
+        raise HTTPException(422, "Дата окончания раньше начала отпуска")
+    data = load_data(x_remote_user)
+    periods = data.setdefault("vacations", [])
+    period = {"start": req.start.isoformat(), "end": req.end.isoformat()}
+    if req.remove:
+        if period in periods:
+            periods.remove(period)
+    elif period not in periods:
+        if any(item["start"] <= period["end"] and item["end"] >= period["start"]
+               for item in periods):
+            raise HTTPException(409, "Эти даты пересекаются с другим отпуском")
+        periods.append(period)
+        periods.sort(key=lambda item: item["start"])
+    save_data(data, x_remote_user)
+    return summarize(data)
 
 
 class BreakRequest(BaseModel):
