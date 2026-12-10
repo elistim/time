@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#101820">
     <title>Work Time | Elite Puma</title>
-    <link rel="stylesheet" href="/assets/styles.css?v=14">
+    <link rel="stylesheet" href="/assets/styles.css?v=15">
   </head>
   <body>
     <main class="shell"><div class="hero-top">
@@ -85,6 +85,10 @@
         <p>Оставьте пустым для автоматического расчёта. Ноль отключает вычет.</p>
         <button value="save">Сохранить</button> <button value="cancel" formnovalidate>Отмена</button></form></dialog>
 
+    </main>
+    <dialog id="settings" aria-labelledby="settingsTitle">
+      <div class="section-head"><h2 id="settingsTitle">Настройки</h2><button id="settingsClose" autofocus aria-label="Закрыть настройки">×</button></div>
+      <details name="prefs" id="sessionPanel"><summary>Сессии</summary>
       <section class="history">
         <div class="section-head">
           <h2 id="sessionsTitle">Сессии</h2>
@@ -93,10 +97,8 @@
         <input type="search" id="search" placeholder="Поиск по заметкам" aria-label="Поиск по заметкам">
           <div id="sessions" class="sessions"></div>
       </section>
-    </main>
-    <dialog id="settings" aria-labelledby="settingsTitle">
-      <div class="section-head"><h2 id="settingsTitle">Настройки</h2><button id="settingsClose" autofocus aria-label="Закрыть настройки">×</button></div>
-      <details class="vacations" id="vacations">
+      </details>
+      <details name="prefs" class="vacations" id="vacations">
           <summary>Отпуск <span id="vacationSummary"></span></summary>
           <form id="vacationForm">
             <label>Первый день<input id="awayFrom" type="date" required></label>
@@ -107,12 +109,12 @@
           <div id="periods"></div>
           <p role="status" id="awayMessage"></p>
         </details>
-      <details class="device"><summary>Автоучёт по Wi-Fi · Android</summary>
+      <details name="prefs" class="device"><summary>Автоучёт по Wi-Fi · Android</summary>
       <p>Вставьте обе строки ключа в приложение «Time · Офис». Новый ключ отключит предыдущий.</p>
       <p id="pairState"></p><button id="pair">Создать ключ</button> <button id="revoke">Отозвать</button>
       <pre id="credentials"></pre></details>
     </dialog>
 
-    <script src="/assets/app.js?v=14"></script>
+    <script src="/assets/app.js?v=15"></script>
   </body>
 </html>

@@ -62,7 +62,7 @@ const devicePanel = settings.querySelector(".device");
 const clearKey = () => { el("credentials").textContent = ""; };
 el("settingsOpen").onclick = () => {
   settings.showModal();
-  el("vacations").open = true;
+  settings.scrollTop = 0;
 };
 el("settingsClose").onclick = () => settings.close();
 settings.onclick = e => {
@@ -71,6 +71,7 @@ settings.onclick = e => {
   if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) settings.close();
 };
 settings.onclose = () => {
+  el("sessionPanel").open = false;
   clearKey();
   devicePanel.open = false;
   el("vacations").open = false;
