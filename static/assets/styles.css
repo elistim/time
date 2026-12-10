@@ -445,3 +445,26 @@ button:disabled {
     width: 100%;
   }
 }
+
+/* Workday */
+:root{--bg:#090f1c;--panel:#121d31;--panel-2:#1c2940;--text:#f3f7ff;--muted:#acbbd4;--line:#2c3950;--accent:#a6edcf;--accent-2:#74e6b3}
+body{background:radial-gradient(ellipse at 15% 0,#192e4e,transparent 58%),var(--bg)}
+.shell{max-width:1000px;padding:28px 0;gap:14px;grid-template-columns:minmax(0,1fr)}
+.hero,.summary article,.history,.calendar,.device,dialog{border:1px solid var(--line);border-radius:22px;background:var(--panel);box-shadow:none;color:var(--text)}
+.hero{background:radial-gradient(ellipse at 98% 0,#244461,transparent 65%),#121e34;padding:clamp(18px,4vw,34px)}
+.eyebrow,header small{letter-spacing:.18em;color:var(--accent);font-size:11px}
+h1{font-size:clamp(22px,4vw,38px);letter-spacing:-.04em}
+.status{font-size:13px;min-width:0;background:#0b152580}
+.clockface,.goal{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.active{margin:32px 0;min-width:0}.active strong{font-size:clamp(36px,9vw,102px);font-weight:600;letter-spacing:-.055em}.active p{overflow-wrap:anywhere;font-size:14px}
+.dial{flex:none;width:clamp(84px,17vw,168px);aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--accent) var(--progress,0deg),#fff2 0);padding:8px}
+.dial div{background:#172942;border-radius:50%;height:100%;display:grid;place-content:center;text-align:center}
+.dial b{font-size:clamp(16px,3vw,32px)}.dial small,#source,.goal,dialog p{color:var(--muted);font-size:13px}
+.goal{padding:0 12px}.controls button:disabled{display:none}.controls button{min-width:120px}
+.summary{gap:10px}.summary strong{font-size:clamp(22px,3.2vw,34px);letter-spacing:-.04em}.summary article:first-child strong,#left{color:var(--accent)}
+#monthPlan{font-weight:650;margin:18px 0 10px;line-height:1.7;font-variant-numeric:tabular-nums}
+.rail{background:#263654;border-radius:8px;height:7px;overflow:hidden;margin-bottom:12px}.rail i{display:block;background:linear-gradient(90deg,#699eff,#85f4ca);height:100%}
+.offday{background:#342638}.offday span{color:#ffacb4}.shortday span{color:#ffd185}.calendar-day[role]{cursor:pointer}.calendar-day[role]:hover{border-color:var(--accent)}
+.device{padding:18px 22px}.device summary{cursor:pointer;font-weight:600}.device p,dialog p{margin:16px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+dialog{max-width:min(94vw,420px);padding:25px}dialog::backdrop{background:#020814b0}#minutes{width:110px}#search{width:100%;margin-top:14px}
+@media(max-width:620px){.dial small{display:none}.dial{padding:5px}.summary article{padding:12px}.calendar,.history{padding:12px}.calendar-grid,.calendar-weekdays{gap:3px}.calendar-day{padding:4px 2px}.calendar-day strong,.calendar-day span{font-size:10px}.goal{font-size:12px;padding:0}.status{padding:6px;font-size:11px}.controls button{width:100%}.shell{width:calc(100% - 20px)}#monthPlan{font-size:14px}.device button{margin:4px}}

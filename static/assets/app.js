@@ -20,7 +20,58 @@ const totals = {
   all: document.querySelector("#allTotal"),
 };
 
-const CACHE_KEY = "workTimeState";
+const search = document.querySelector("#search");
+const el = id => document.getElementById(id);
+const years = new Map();
+function yearData(year) {
+  const previous = years.get(year);
+  if (previous && Date.now() < previous.retry) return previous;
+  const entry = {days:previous?.days || {}, retry:Infinity, source:"loading"};
+  years.set(year,entry);
+  fetch("/api/calendar/"+year).then(r=>{if(!r.ok) throw Error();return r.json()})
+    .then(body=>Object.assign(entry,body))
+    .catch(()=>entry.source="missing")
+    .finally(()=>{entry.retry=Date.now()+ (["missing","fallback"].includes(entry.source)?1800000:86400000);render({preserveEditor:true});});
+  return entry;
+}
+function netDelta(){
+  const t=state?.breaks?.[state.today];
+  const delta=activeDelta();
+  if(!t) return delta;
+  if(t.override!==null) return Math.max(0,t.gross+delta-t.override*60)-(t.gross-t.seconds);
+  if(!t.auto) return delta;
+  return Math.max(0,delta-Math.max(0,Math.min(Math.max(0,3600-(t.gap||0)),t.gross+delta-14400)-t.seconds));
+}
+let chosen;
+function editBreak(key) {
+  chosen=key;
+  const b=state.breaks[key];
+  el("dayName").textContent=key.split("-").reverse().join(".");
+  el("worked").textContent="Присутствие "+formatDuration(b.gross)+" · Вычет "+formatDuration(b.seconds);
+  el("minutes").value=b.override??"";
+  el("lunch").returnValue="";
+  el("lunch").showModal();
+}
+el("lunch").onclose=async()=>{
+  if(el("lunch").returnValue!=="save") return;
+  try {await request("/api/break",{method:"PUT",body:JSON.stringify({day:chosen,minutes:el("minutes").value===""?null:Number(el("minutes").value)})});}
+  catch {alert("Не удалось изменить обед");}
+};
+for(const id of ["pair","revoke"]) el(id).onclick=async()=>{
+  if(!confirm(id==="pair"?"Создать новый ключ? Старый перестанет работать.":"Отключить телефон?")) return;
+  const out=el("credentials");
+  out.textContent="";
+  try {
+    const r=await fetch("/api/device",{method:"POST",headers:{"X-Pair":id==="pair"?"create":"revoke"}});
+    if(!r.ok) throw Error();
+    const body=await r.json();
+    out.textContent=body.token?"X-Device-User: "+body.user+"\nX-Device: "+body.token:"Ключ отозван";
+  }catch{out.textContent="Войдите в аккаунт через настроенный сервер";}
+};
+document.querySelector(".device").ontoggle=e=>{if(!e.target.open) el("credentials").textContent=""};
+search.oninput = renderSessions;
+noteInput.onkeydown = e => { if(e.key === "Enter") startBtn.click(); };
+localStorage.removeItem("workTimeState");
 let state = null;
 let visibleMonth = new Date();
 visibleMonth.setDate(1);
@@ -91,20 +142,30 @@ function render(options = {}) {
     : "Нет активной работы";
 
   if (state?.totals) {
-    totals.today.textContent = formatDuration(state.totals.today + activeDelta());
-    totals.week.textContent = formatDuration(state.totals.week + activeDelta());
-    totals.month.textContent = formatDuration(state.totals.month + activeDelta());
-    totals.all.textContent = formatDuration(state.totals.all + activeDelta());
+    const worked = state.totals.today + netDelta();
+    const norm=yearData(Number(state.today.slice(0,4))).days[state.today];
+    const target=(norm||8)*3600;
+    el("plan").textContent=norm==null?"Норма недоступна":norm?"Сегодня "+norm+" ч работы + 1 ч обеда":"Сегодня выходной";
+    const ratio = Math.floor(worked / target * 100);
+    document.querySelector("#percent").textContent = norm ? ratio+"%" : "—";
+    document.querySelector("#dial").style.setProperty("--progress", (norm?Math.min(100,ratio):0)*3.6+"deg");
+    document.querySelector("#left").textContent = (worked >= target ? "Сверх цели " : "Осталось ") + formatDuration(Math.abs(target-worked));
+    if(!norm) el("left").textContent="";
+    totals.today.textContent = formatDuration(state.totals.today + netDelta());
+    totals.week.textContent = formatDuration(state.totals.week + netDelta());
+    totals.month.textContent = formatDuration(state.totals.month + netDelta());
+    totals.all.textContent = formatDuration(state.totals.all + netDelta());
   }
 
-  if (!(preserveEditor && editingSessionId !== null)) {
+  if (!(preserveEditor && (editingSessionId !== null || sessionsEl.contains(document.activeElement)))) {
     renderSessions();
   }
-  renderCalendar();
+  if(!preserveEditor || !calendarGrid.contains(document.activeElement)) renderCalendar();
 }
 
 function renderSessions() {
   const monthSessions = (state?.sessions || []).filter((session) => {
+    if (!(session.note || "").toLowerCase().includes(search.value.trim().toLowerCase())) return false;
     const start = parseDate(session.start);
     return start.getFullYear() === visibleMonth.getFullYear()
       && start.getMonth() === visibleMonth.getMonth();
@@ -137,7 +198,7 @@ function renderSessions() {
 
     const right = document.createElement("div");
     const duration = document.createElement("strong");
-    duration.textContent = formatDuration(session.duration);
+    duration.textContent = formatDuration(session.duration) + " до вычета";
     const range = document.createElement("small");
     range.textContent = `${start.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })} - ${end ? end.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) : "сейчас"}`;
     const editButton = document.createElement("button");
@@ -258,8 +319,8 @@ function buildCalendar() {
   const totalsByDate = new Map(Object.entries(state?.by_day || {}));
 
   if (state?.running && state.active?.start) {
-    const key = localDateKey(parseDate(state.active.start));
-    totalsByDate.set(key, (totalsByDate.get(key) || 0) + activeDelta());
+    const key = state.today;
+    totalsByDate.set(key, (totalsByDate.get(key) || 0) + netDelta());
   }
 
   return Array.from({ length: 42 }, (_, index) => {
@@ -283,7 +344,16 @@ function renderCalendar() {
   }
 
   calendarTitle.textContent = visibleMonth.toLocaleDateString("ru-RU", { month: "long", year: "numeric" });
-  calendarGrid.replaceChildren(...buildCalendar().map((day) => {
+  const days=buildCalendar();
+  const info=yearData(visibleMonth.getFullYear());
+  const month=days.filter(d=>d.currentMonth);
+  const norms=month.map(d=>info.days[d.key]);
+  const goal=norms.reduce((a,b)=>a+b,0)*3600;
+  const actual=month.reduce((sum,d)=>sum+d.seconds,0);
+  el("monthPlan").textContent=goal ? "Норма "+formatDuration(goal)+"   ·   Зачтено "+formatDuration(actual)+"   ·   "+(goal>=actual?"Осталось ":"Сверх нормы ")+formatDuration(Math.abs(goal-actual)) : "Зачтено "+formatDuration(actual);
+  el("fill").style.width=(goal?Math.min(100,actual/goal*100):0)+"%";
+  el("source").textContent=goal ? norms.filter(Boolean).length+" раб. дн. · "+norms.filter(n=>n===7).length+" сокращ. · РФ, 5/2 · XMLCalendar"+(info.source==="fallback"?" (резервная копия)":"")+" · Выберите день с записями, чтобы изменить обед." : info.source==="loading"?"Загрузка календаря…":"Норма за этот год недоступна";
+  calendarGrid.replaceChildren(...days.map((day) => {
     const cell = document.createElement("article");
     cell.className = "calendar-day";
     cell.classList.toggle("muted", !day.currentMonth);
@@ -296,6 +366,16 @@ function renderCalendar() {
     const total = document.createElement("strong");
     total.textContent = day.seconds > 0 ? formatDuration(day.seconds) : "";
 
+    const h=info.days[day.key];
+    cell.classList.toggle("offday",h===0);
+    cell.classList.toggle("shortday",h===7);
+    if(h===7) number.append(" · 7ч");
+    cell.title=day.key+" · "+(h==null?"Нет нормы":h?h+" ч":"Выходной");
+    if(state?.breaks?.[day.key]){
+      cell.tabIndex=0; cell.setAttribute("role","button");
+      cell.onclick=()=>editBreak(day.key);
+      cell.onkeydown=e=>{if(["Enter"," "].includes(e.key)){e.preventDefault();cell.click();}};
+    }
     cell.append(number, total);
     return cell;
   }));
@@ -313,8 +393,8 @@ async function request(path, options = {}) {
 
   state = await response.json();
   state.receivedAt = Date.now();
-  localStorage.setItem(CACHE_KEY, JSON.stringify(state));
-  render();
+
+  render({preserveEditor:true});
 }
 
 async function refresh() {
@@ -354,18 +434,8 @@ nextMonthBtn.addEventListener("click", () => {
 
 if (window.__INITIAL_STATE__) {
   state = { ...window.__INITIAL_STATE__, receivedAt: Date.now() };
-  localStorage.setItem(CACHE_KEY, JSON.stringify(state));
+
   render();
-} else {
-  try {
-    const cached = JSON.parse(localStorage.getItem(CACHE_KEY));
-    if (cached) {
-      state = { ...cached, receivedAt: Date.now() };
-      render();
-    }
-  } catch {
-    localStorage.removeItem(CACHE_KEY);
-  }
 }
 
 refresh().catch(() => {
@@ -374,4 +444,4 @@ refresh().catch(() => {
 });
 
 setInterval(() => render({ preserveEditor: true }), 1000);
-setInterval(refresh, 60000);
+setInterval(() => { if (editingSessionId === null && !document.hidden) refresh().catch(()=>statusEl.textContent="Нет связи"); }, 15000);
