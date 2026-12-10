@@ -189,8 +189,8 @@ def index(x_remote_user: Optional[str] = Header(None)):
     html = (BASE_DIR / "static" / "index.html").read_text(encoding="utf-8")
     initial_state = json.dumps(summarize(load_data(x_remote_user)), ensure_ascii=False).replace("<", chr(92) + "u003c")
     return html.replace(
-        '<script src="/assets/app.js?v=11"></script>',
-        f'<script>window.__INITIAL_STATE__ = {initial_state};</script>\n    <script src="/assets/app.js?v=11"></script>',
+        '<script src="/assets/app.js?v=12"></script>',
+        f'<script>window.__INITIAL_STATE__ = {initial_state};</script>\n    <script src="/assets/app.js?v=12"></script>',
     )
 
 

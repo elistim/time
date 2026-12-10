@@ -481,3 +481,13 @@ dialog{max-width:min(94vw,420px);padding:25px}dialog::backdrop{background:#02081
 .calendar-day.away{background:#35345e;border-color:#7169a9}
 .calendar-day.away span{color:#e1d6ff}
 @media(max-width:680px){.vacations form{display:grid;grid-template-columns:minmax(0,1fr)}.vacations{padding:12px}#periods div{font-size:12px}}
+
+#dailyNet { color:var(--accent); font-weight:600; font-variant-numeric:tabular-nums; margin:16px 0 6px; }
+#currentNote { font-variant-numeric:tabular-nums; }
+@media(max-width:620px){
+  .clockface{position:relative;display:block}
+  .clockface .dial{position:absolute;right:0;top:0;width:68px}
+  .active strong{font-size:clamp(34px,11vw,54px)}
+  .active span{font-size:12px}
+  #dailyNet,#currentNote{font-size:13px}
+}

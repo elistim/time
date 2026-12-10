@@ -191,13 +191,17 @@ function render(options = {}) {
   startBtn.disabled = running;
   stopBtn.disabled = !running;
 
-  currentTimer.textContent = formatDuration(activeDuration(), true);
-  currentNote.textContent = running
-    ? (state.active.note || "Работа без заметки")
-    : "Нет активной работы";
-
   if (state?.totals) {
+    const day = state.breaks?.[state.today];
+    const gross = (day?.gross ?? state.totals.today) + activeDelta();
     const worked = state.totals.today + netDelta();
+    const lunch = Math.max(0, gross - worked);
+    currentTimer.textContent = formatDuration(gross, true);
+    el("dailyNet").textContent = "Зачтено " + formatDuration(worked, true)
+      + " · Обед " + formatDuration(lunch, true);
+    currentNote.textContent = running
+      ? "Сессия " + formatDuration(activeDuration(), true) + (state.active.note ? " · " + state.active.note : "")
+      : "Таймер остановлен";
     const norm=onLeave(state.today)?0:yearData(Number(state.today.slice(0,4))).days[state.today];
     const target=(norm||8)*3600;
     el("plan").textContent=onLeave(state.today)?"Сегодня отпуск":norm==null?"Норма недоступна":norm?"Сегодня "+norm+" ч работы + 1 ч обеда":"Сегодня выходной";
@@ -206,7 +210,7 @@ function render(options = {}) {
     document.querySelector("#dial").style.setProperty("--progress", (norm?Math.min(100,ratio):0)*3.6+"deg");
     document.querySelector("#left").textContent = (worked >= target ? "Сверх цели " : "Осталось ") + formatDuration(Math.abs(target-worked));
     if(!norm) el("left").textContent="";
-    totals.today.textContent = formatDuration(state.totals.today + netDelta());
+    totals.today.textContent = formatDuration(worked);
     totals.week.textContent = formatDuration(state.totals.week + netDelta());
     totals.month.textContent = formatDuration(state.totals.month + netDelta());
     totals.all.textContent = formatDuration(state.totals.all + netDelta());

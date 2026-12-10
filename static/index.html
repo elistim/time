@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#101820">
     <title>Work Time | Elite Puma</title>
-    <link rel="stylesheet" href="/assets/styles.css?v=11">
+    <link rel="stylesheet" href="/assets/styles.css?v=12">
   </head>
   <body>
     <main class="shell">
@@ -19,8 +19,9 @@
         </div>
 
         <div class="clockface"><div class="active">
-          <span>Текущая сессия</span>
+          <span>За сегодня до вычета обеда</span>
           <strong id="currentTimer">00:00:00</strong>
+          <p id="dailyNet"></p>
           <p id="currentNote">Нет активной работы</p>
         </div>
 
@@ -35,7 +36,7 @@
       <div class="goal"><span id="plan"></span><span id="left"></span></div>
       <section class="summary" aria-label="Итоги">
         <article>
-          <span>Сегодня</span>
+          <span>Зачтено сегодня</span>
           <strong id="todayTotal">00:00</strong>
         </article>
         <article>
@@ -104,6 +105,6 @@
       </section>
     </main>
 
-    <script src="/assets/app.js?v=11"></script>
+    <script src="/assets/app.js?v=12"></script>
   </body>
 </html>
