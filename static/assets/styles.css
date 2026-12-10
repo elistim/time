@@ -574,3 +574,50 @@ header{height:80px}header b{font-size:24px;letter-spacing:-1px;gap:9px}header i{
 @media(max-width:960px){.panel{grid-template-columns:1fr 1fr}.entry{grid-column:1/-1;flex-direction:row}.entry button{width:130px}.ledger{grid-template-columns:1fr}.ledger aside{width:100%}}
 @media(max-width:620px){header{height:64px}.panel{padding:20px;gap:15px;grid-template-columns:1fr}.target{border-top:1px solid #395054;padding-top:12px}#percent{width:47px;height:47px;font-size:15px}#dial{padding:4px}#left{font-size:16px}.ledger{margin-top:22px;gap:16px}#calendarTitle{font-size:18px}.calendar-controls button{padding:6px 9px;min-width:29px;font-size:13px}.month .calendar-day{min-height:54px;padding:5px 2px;align-items:center}.month .calendar-day strong{font-size:12px}.calendar-weekdays span{text-align:center;padding:6px 0}.month .section-head{gap:4px;flex-direction:row}.entry input{min-width:0}.entry button{flex:none;width:95px}.month .calendar-day span{font-size:13px}#currentTimer{font-size:50px}}
 .entry button{white-space:nowrap;padding:0 6px}
+
+/* Session history */
+#settings, #sessions {
+  scrollbar-width: thin;
+  scrollbar-color: #51747b transparent;
+}
+#sessions {
+  scrollbar-gutter: stable;
+  padding-inline-end: 12px;
+  overscroll-behavior: contain;
+  gap: 0;
+}
+#sessions:focus-visible { outline: 2px solid #80e7cf; outline-offset: 2px; }
+#settings .session {
+  padding: 15px 3px;
+  border: 0;
+  border-bottom: 1px solid #304052;
+  border-radius: 0;
+  background: transparent;
+  gap: 8px;
+}
+#sessions .session:last-child { border-bottom: 0; }
+#sessions .session span { color: #e4edf6; font-weight: 600; }
+#sessions .session strong { color: #8de4cf; font-weight: 600; }
+#sessions .session-actions { gap: 14px; }
+#sessions .session-actions button {
+  background: transparent;
+  padding: 5px 0;
+  min-height: 32px;
+  font: 500 14px 'Segoe UI', sans-serif;
+  color: #b7cfe3;
+}
+#sessions .session-actions .session-delete { color: #e6a7a7; }
+#sessions .session-actions button:hover { text-decoration: underline; }
+#sessions .session > div { min-width: 0; }
+@media(max-width:600px) {
+  #sessions { padding-inline-end: 6px; }
+  #sessions .session-actions button { min-height: 40px; }
+}
+@supports selector(::-webkit-scrollbar) {
+  #settings, #sessions { scrollbar-color: auto; scrollbar-width: auto; }
+  #settings::-webkit-scrollbar, #sessions::-webkit-scrollbar { width: 6px; }
+  #settings::-webkit-scrollbar-track, #sessions::-webkit-scrollbar-track { background: transparent; }
+  #settings::-webkit-scrollbar-thumb, #sessions::-webkit-scrollbar-thumb { background: #51747b; border-radius: 10px; }
+  #settings::-webkit-scrollbar-thumb:hover, #sessions::-webkit-scrollbar-thumb:hover { background: #80e7cf; }
+  #settings::-webkit-scrollbar-button, #sessions::-webkit-scrollbar-button { display: none; }
+}
