@@ -57,6 +57,32 @@ el("lunch").onclose=async()=>{
   try {await request("/api/break",{method:"PUT",body:JSON.stringify({day:chosen,minutes:el("minutes").value===""?null:Number(el("minutes").value)})});}
   catch {alert("Не удалось изменить обед");}
 };
+const settings = el("settings");
+const devicePanel = settings.querySelector(".device");
+const clearKey = () => { el("credentials").textContent = ""; };
+el("settingsOpen").onclick = () => {
+  settings.showModal();
+  el("vacations").open = true;
+};
+el("settingsClose").onclick = () => settings.close();
+settings.onclick = e => {
+  if (e.target !== settings) return;
+  const r = settings.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) settings.close();
+};
+settings.onclose = () => {
+  clearKey();
+  devicePanel.open = false;
+  el("vacations").open = false;
+  el("awayMessage").textContent = "";
+};
+devicePanel.ontoggle = () => {
+  if (devicePanel.open) el("vacations").open = false;
+  else clearKey();
+};
+el("vacations").addEventListener("toggle", () => {
+  if (el("vacations").open) devicePanel.open = false;
+});
 for(const id of ["pair","revoke"]) el(id).onclick=async()=>{
   if(!confirm(id==="pair"?"Создать новый ключ? Старый перестанет работать.":"Отключить телефон?")) return;
   const out=el("credentials");
@@ -65,10 +91,12 @@ for(const id of ["pair","revoke"]) el(id).onclick=async()=>{
     const r=await fetch("/api/device",{method:"POST",headers:{"X-Pair":id==="pair"?"create":"revoke"}});
     if(!r.ok) throw Error();
     const body=await r.json();
+    if (state) state.paired = Boolean(body.token);
+    if (!settings.open || !devicePanel.open) return;
     out.textContent=body.token?"X-Device-User: "+body.user+"\nX-Device: "+body.token:"Ключ отозван";
   }catch{out.textContent="Войдите в аккаунт через настроенный сервер";}
 };
-document.querySelector(".device").ontoggle=e=>{if(!e.target.open) el("credentials").textContent=""};
+
 search.oninput = renderSessions;
 noteInput.onkeydown = e => { if(e.key === "Enter") startBtn.click(); };
 localStorage.removeItem("workTimeState");
@@ -114,7 +142,7 @@ async function saveVacation(period,button){
   } finally {button.disabled=false;}
 }
 el("vacations").ontoggle = () => {
-  if(el("vacations").open && !el("awayFrom").value){
+  if(el("vacations").open){
     const first = localDateKey(visibleMonth);
     el("awayFrom").value = el("awayTo").value = state?.today?.slice(0,7)===first.slice(0,7) ? state.today : first;
     el("awayTo").min=el("awayFrom").value;
@@ -406,6 +434,7 @@ function renderCalendar() {
   const days=buildCalendar();
   const info=yearData(visibleMonth.getFullYear());
   const month=days.filter(d=>d.currentMonth);
+  el("pairState").textContent = state?.paired ? "Ключ телефона создан" : "Нет активного ключа";
   listVacations();
   const known=month.every(d=>Number.isFinite(info.days[d.key]));
   const norms=month.map(d=>onLeave(d.key)?0:info.days[d.key]);

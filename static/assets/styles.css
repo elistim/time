@@ -491,3 +491,22 @@ dialog{max-width:min(94vw,420px);padding:25px}dialog::backdrop{background:#02081
   .active span{font-size:12px}
   #dailyNet,#currentNote{font-size:13px}
 }
+
+.topActions{display:flex;align-items:center;gap:12px}
+#settingsOpen,#settingsClose{display:grid;place-items:center;padding:0;width:44px;height:44px;min-height:44px;background:#ffffff0b;color:var(--text);border:1px solid var(--line);border-radius:14px}
+#settingsOpen:hover,#settingsClose:hover{color:var(--accent);border-color:currentColor}
+#settingsClose{font-size:25px;font-weight:400}
+#settings{width:min(550px,94vw);max-width:none;max-height:90dvh;padding:clamp(14px,4vw,26px);overscroll-behavior:contain}
+#settings::backdrop{background:#040a16b8;backdrop-filter:blur(5px)}
+body:has(#settings[open]){overflow:hidden}
+#settings .section-head{flex-direction:row;align-items:center}
+#settings .device,#settings .vacations{margin:14px 0 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:#1a2942}
+#settings summary{font-size:16px}
+#settings .device p{font-size:14px;line-height:1.55;color:var(--muted)}
+#settings .vacations form{display:grid;grid-template-columns:minmax(0,1fr)}
+#settings .vacations label{min-width:0}
+#settings #periods button,#settings .device button{width:auto}
+#settings #revoke{background:transparent;color:#ffb6bc}
+#settings #credentials:empty{display:none}
+#settings #credentials{user-select:all;white-space:pre-wrap;word-break:break-all;line-height:1.6}
+@media(max-width:620px){.hero .hero-top{display:grid;grid-template-columns:1fr auto;align-items:start;position:relative}.topActions{gap:4px}.topActions #status{position:absolute;top:calc(100% + 4px);left:0;padding:0;border:0;background:none}.hero .active{margin-top:40px}#settings summary{font-size:14px}}
