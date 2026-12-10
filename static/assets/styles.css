@@ -559,8 +559,8 @@ header{height:80px}header b{font-size:24px;letter-spacing:-1px;gap:9px}header i{
 .month .section-head{justify-content:space-between;margin:0 0 16px}#calendarTitle{font:600 25px 'Segoe UI';letter-spacing:-.03em;text-transform:none;margin:0}
 .calendar-controls button{background:#1b2532;font-weight:500;border-radius:10px}
 .month .calendar-weekdays,.month .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;margin:0}
-.calendar-weekdays span{padding:10px;color:#8396ab;font-weight:500;text-align:left}
-.month .calendar-day{background:none;border:0;border-top:1px solid #283240;border-radius:0;box-shadow:none;min-height:70px;height:auto;padding:9px 10px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;color:#c1ceda}
+.calendar-weekdays span{padding:10px;color:#8396ab;font-weight:500;text-align:center}
+.month .calendar-day{background:none;border:0;border-top:1px solid #283240;border-radius:0;box-shadow:none;min-height:70px;height:auto;padding:9px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:flex-start;gap:5px;color:#c1ceda}
 .month .calendar-day:after,.month .calendar-day:before{display:none}
 .month .calendar-day span{font:500 14px 'Segoe UI';color:inherit}
 .month .calendar-day strong{font:600 15px 'Segoe UI';color:#81e3c7}
