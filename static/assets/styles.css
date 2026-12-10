@@ -500,7 +500,8 @@ dialog{max-width:min(94vw,420px);padding:25px}dialog::backdrop{background:#02081
 #settings::backdrop{background:#040a16b8;backdrop-filter:blur(5px)}
 body:has(#settings[open]){overflow:hidden}
 #settings .section-head{flex-direction:row;align-items:center}
-#settings .device,#settings .vacations{margin:14px 0 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:#1a2942}
+#settings > details > summary{cursor:pointer;font-weight:650}
+#settings > details{margin:14px 0 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:#1a2942}
 #settings summary{font-size:16px}
 #settings .device p{font-size:14px;line-height:1.55;color:var(--muted)}
 #settings .vacations form{display:grid;grid-template-columns:minmax(0,1fr)}
@@ -621,3 +622,7 @@ header{height:80px}header b{font-size:24px;letter-spacing:-1px;gap:9px}header i{
   #settings::-webkit-scrollbar-thumb:hover, #sessions::-webkit-scrollbar-thumb:hover { background: #80e7cf; }
   #settings::-webkit-scrollbar-button, #sessions::-webkit-scrollbar-button { display: none; }
 }
+
+#settings #sessions{display:block}
+#settings #sessions .session{flex-wrap:nowrap;height:auto;min-height:fit-content}
+@media(max-width:620px){#settings #sessions .session{display:grid;grid-template-columns:minmax(0,1fr)}#sessions .session-actions{flex-wrap:wrap;gap:10px}#sessions .session-actions button{width:auto}}
