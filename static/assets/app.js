@@ -213,6 +213,7 @@ function activeDelta() {
 
 function render(options = {}) {
   const { preserveEditor = false } = options;
+  el("dateLabel").textContent=new Date().toLocaleDateString("ru",{weekday:"long",day:"numeric",month:"long"})+" · до вычета";
   const running = Boolean(state?.running);
   statusEl.textContent = running ? "идет" : "остановлено";
   statusEl.classList.toggle("running", running);
@@ -445,7 +446,7 @@ function renderCalendar() {
   const actual=month.reduce((sum,d)=>sum+d.seconds,0);
   el("monthPlan").textContent=known ? "Норма "+formatDuration(goal)+"   ·   Зачтено "+formatDuration(actual)+"   ·   "+(goal>=actual?"Осталось ":"Сверх нормы ")+formatDuration(Math.abs(goal-actual)) : "Зачтено "+formatDuration(actual);
   el("fill").style.width=(goal?Math.min(100,actual/goal*100):0)+"%";
-  el("source").textContent=known ? norms.filter(Boolean).length+" раб. дн. · "+norms.filter(n=>n===7).length+" сокращ. · РФ, 5/2 · XMLCalendar"+(info.source==="fallback"?" (резервная копия)":"")+" · Выберите день с записями, чтобы изменить обед." : info.source==="loading"?"Загрузка календаря…":"Норма за этот год недоступна";
+  el("source").textContent=known ? norms.filter(Boolean).length+" раб. дн. · "+norms.filter(n=>n===7).length+" сокращ. · РФ, 5/2 · XMLCalendar"+(info.source==="fallback"?" (резервная копия)":"")+" · Нажмите на день для правки обеда" : info.source==="loading"?"Загрузка календаря…":"Норма за этот год недоступна";
   calendarGrid.replaceChildren(...days.map((day) => {
     const cell = document.createElement("article");
     cell.className = "calendar-day";
@@ -476,6 +477,7 @@ function renderCalendar() {
       cell.onclick=()=>editBreak(day.key);
       cell.onkeydown=e=>{if(["Enter"," "].includes(e.key)){e.preventDefault();cell.click();}};
     }
+    if(day.seconds) cell.style.setProperty("--load",Math.min(100,day.seconds/((h||8)*36))+"%");
     cell.append(number, total);
     return cell;
   }));

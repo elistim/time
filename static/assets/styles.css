@@ -510,3 +510,23 @@ body:has(#settings[open]){overflow:hidden}
 #settings #credentials:empty{display:none}
 #settings #credentials{user-select:all;white-space:pre-wrap;word-break:break-all;line-height:1.6}
 @media(max-width:620px){.hero .hero-top{display:grid;grid-template-columns:1fr auto;align-items:start;position:relative}.topActions{gap:4px}.topActions #status{position:absolute;top:calc(100% + 4px);left:0;padding:0;border:0;background:none}.hero .active{margin-top:40px}#settings summary{font-size:14px}}
+
+body{background:#0b1322}
+.shell{width:min(1250px,94%);max-width:none;grid-template-columns:minmax(350px, .85fr) minmax(520px,1.45fr);gap:24px;padding:30px 0;align-content:start}
+.shell>.hero-top,.history{grid-column:1/-1}
+.shell>.hero-top{display:flex;flex-direction:row;align-items:center;justify-content:space-between;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.shell>.hero-top>div:first-child{display:flex;align-items:center;gap:26px}
+.shell h1{font-size:26px}.shell .eyebrow{margin:0}
+.side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.side .hero{padding:24px;border-radius:18px;background:linear-gradient(125deg,#203f57,#14233c)}
+.side .active{margin:0;display:contents}.clockface{display:grid;grid-template-columns:1fr 75px;row-gap:8px}
+.clockface #dateLabel,.clockface p{grid-column:1/-1}.clockface #dateLabel{color:var(--muted);font-size:14px;text-transform:capitalize}
+.clockface #currentTimer{font-size:clamp(40px,4.3vw,64px);line-height:1.1;letter-spacing:-.045em;grid-column:1;grid-row:2;margin:0}
+.clockface .dial{position:static;grid-area:2/2;width:72px;padding:5px}.dial b{font-size:16px}.dial small{display:none}
+.clockface #dailyNet{margin:4px 0 0;font-size:14px}.side .controls{margin-top:22px;display:grid;grid-template-columns:1fr}.controls input{background:#0b18297a}.controls button{min-height:48px}.side .goal{font-size:13px;padding:0}
+.side .summary{gap:0;grid-template-columns:1fr}.side .summary article{border:0;border-bottom:1px solid var(--line);background:none;border-radius:0;padding:13px 0;display:flex;align-items:center;justify-content:space-between}.side .summary strong{font-size:24px;margin:0}
+.calendar,.history{background:none;border:0;padding:0}.calendar{padding-left:24px;border-left:1px solid var(--line)}
+.calendar h2{text-transform:capitalize;font-size:22px}.calendar-day{border:0;background:#152137;border-radius:10px;min-height:60px;position:relative}.calendar-day.worked:after{content:"";position:absolute;height:3px;bottom:4px;left:8%;width:calc(var(--load)*.84);background:var(--accent);border-radius:8px}
+.calendar-day.offday{background:#282334}.calendar-day.away{background:#413560}.calendar-day strong{margin-top:6px;font-size:14px}.calendar-grid,.calendar-weekdays{gap:6px}
+#source{margin-top:14px;font-size:12px}.history{border-top:1px solid var(--line);padding-top:22px}.history #search{max-width:340px}
+@media(max-width:980px){.shell{grid-template-columns:minmax(0,1fr);width:min(94%,660px)}.calendar{padding:0;border:0}.side .summary{grid-template-columns:1fr 1fr;gap:0 18px}.side .summary article{display:block}.side .summary span{font-size:12px}.shell>.hero-top>div:first-child{display:block}.shell h1{margin-top:10px;font-size:22px}.shell>.hero-top{padding-bottom:16px}.shell .topActions #status{position:static}.calendar-day strong{font-size:11px}.calendar-grid{gap:3px}.side .hero{padding:17px}.shell .clockface{grid-template-columns:1fr 60px}.clockface .dial{width:60px}.clockface #dailyNet{font-size:13px}.shell .eyebrow{font-size:9px}}
