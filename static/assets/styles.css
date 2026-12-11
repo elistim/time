@@ -626,3 +626,28 @@ header{height:80px}header b{font-size:24px;letter-spacing:-1px;gap:9px}header i{
 #settings #sessions{display:block}
 #settings #sessions .session{flex-wrap:nowrap;height:auto;min-height:fit-content}
 @media(max-width:620px){#settings #sessions .session{display:grid;grid-template-columns:minmax(0,1fr)}#sessions .session-actions{flex-wrap:wrap;gap:10px}#sessions .session-actions button{width:auto}}
+
+.site-links { display: flex; gap: 8px; }
+.site-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #ffffff08;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.site-links a:first-child, .site-links a:hover { color: var(--link-color); }
+.site-links a:hover { border-color: currentColor; }
+.site-links a:focus-visible { outline: 2px solid var(--link-color); outline-offset: 2px; }
+.board .site-links { --link-color: #80e7cf; margin-left: 12px; }
+@media (max-width: 760px) {
+  .board header { height: auto; flex-wrap: wrap; gap: 8px; padding: 10px 0 16px; }
+  .board .site-links { order: 1; width: 100%; margin: 0; }
+  .board .site-links a { flex: 1; }
+}
