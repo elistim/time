@@ -150,11 +150,18 @@ def summarize(data: dict) -> dict:
         gross = int(sum((b-a).total_seconds() for a,b in merged))
         gap = int((merged[-1][1]-merged[0][0]).total_seconds()) - gross
         auto = any(w for _,_,w in spans)
-        deduction = min(max(gross-14400,0),max(3600-gap,0)) if auto else 0
+        noon = merged[0][0].replace(hour=12, minute=0, second=0, microsecond=0)
+        lunch_end = noon + timedelta(hours=1)
+        deduction = int(sum(
+            max(0, (min(b, lunch_end) - max(a, noon)).total_seconds())
+            for a, b in merged
+        )) if auto else 0
         override = data.get("breaks",{}).get(key)
         if override is not None:
             deduction = min(gross, override*60)
         breaks[key] = {"seconds":deduction,"gap":gap,"gross":gross,"override":override,"auto":auto}
+        if day == today:
+            breaks[key]["until_noon"] = int((noon - now).total_seconds())
         net = gross-deduction
         by_day[key] = net
         totals["all"] += net

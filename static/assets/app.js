@@ -40,7 +40,10 @@ function netDelta(){
   if(!t) return delta;
   if(t.override!==null) return Math.max(0,t.gross+delta-t.override*60)-(t.gross-t.seconds);
   if(!t.auto) return delta;
-  return Math.max(0,delta-Math.max(0,Math.min(Math.max(0,3600-(t.gap||0)),t.gross+delta-14400)-t.seconds));
+  const start = t.until_noon;
+  if (!Number.isFinite(start)) return delta;
+  const lunch = Math.max(0, Math.min(delta, start + 3600) - Math.max(0, start));
+  return delta - lunch;
 }
 let chosen;
 function editBreak(key) {
@@ -234,7 +237,7 @@ function render(options = {}) {
       : "Таймер остановлен";
     const norm=onLeave(state.today)?0:yearData(Number(state.today.slice(0,4))).days[state.today];
     const target=(norm||8)*3600;
-    el("plan").textContent=onLeave(state.today)?"Сегодня отпуск":norm==null?"Норма недоступна":norm?"Сегодня "+norm+" ч работы + 1 ч обеда":"Сегодня выходной";
+    el("plan").textContent=onLeave(state.today)?"Сегодня отпуск":norm==null?"Норма недоступна":norm?"Сегодня "+norm+" ч работы · обед 12:00–13:00":"Сегодня выходной";
     const ratio = Math.floor(worked / target * 100);
     document.querySelector("#percent").textContent = norm ? ratio+"%" : "—";
     document.querySelector("#dial").style.setProperty("--progress", (norm?Math.min(100,ratio):0)*3.6+"deg");

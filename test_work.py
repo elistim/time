@@ -16,9 +16,18 @@ class WorkTest(unittest.TestCase):
 
     def test_break(self):
         s=lambda a,b:dict(start=f"2026-12-10T{a}:00+07:00",end=f"2026-12-10T{b}:00+07:00",source="wifi")
-        for spans in [[s("09:00","18:00")],[s("09:00","13:00"),s("14:00","18:00")]]:
+        for spans in [[s("09:00","18:00")],[s("09:00","12:00"),s("13:00","18:00")]]:
             self.assertEqual(app.summarize(dict(sessions=spans))["totals"]["all"],28800)
         self.assertEqual(app.summarize(dict(sessions=[s("09:00","17:00")]))["totals"]["all"],25200)
+
+        for spans, minutes in [
+            ([s("07:00","12:00")], 300),
+            ([s("12:00","12:30")], 0),
+            ([s("12:30","14:00")], 60),
+            ([s("09:00","12:15"),s("12:45","18:00")], 480),
+            ([s("09:00","13:00"),s("14:00","18:00")], 420),
+        ]:
+            self.assertEqual(app.summarize(dict(sessions=spans))["totals"]["all"], minutes*60)
 
     def test_phone(self):
         now=datetime(2026,12,10,12,tzinfo=timezone.utc)
